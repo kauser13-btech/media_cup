@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* ABG MEDIA CUP design tokens — Deep Navy + Gold on white / light gray */
+@theme {
+  --color-navy-50: #eef3fb;
+  --color-navy-100: #d6e1f4;
+  --color-navy-200: #adc2e8;
+  --color-navy-300: #7c9bd5;
+  --color-navy-400: #4e72bd;
+  --color-navy-500: #2f53a0;
+  --color-navy-600: #213f82;
+  --color-navy-700: #182f64;
+  --color-navy-800: #10224a;
+  --color-navy-900: #0a1733;
+  --color-navy-950: #060e22;
+
+  --color-gold-50: #fdf9ec;
+  --color-gold-100: #faf0cc;
+  --color-gold-200: #f4df96;
+  --color-gold-300: #edca5e;
+  --color-gold-400: #e4b53a;
+  --color-gold-500: #d19a21;
+  --color-gold-600: #b27a19;
+  --color-gold-700: #8e5b18;
+  --color-gold-800: #754919;
+  --color-gold-900: #643d19;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgb(10 23 51 / 0.06), 0 8px 24px -12px rgb(10 23 51 / 0.18);
+  --shadow-gold: 0 10px 30px -10px rgb(209 154 33 / 0.55);
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Homepage hero background — edit these to change the hero in future.
+ *   --hero-bg-image      : the picture (put files in front/public/images/)
+ *   --hero-bg-position   : which part stays visible when the image is cropped
+ *   --hero-overlay       : darkening gradient that keeps the text readable
+ *   --hero-min-height    : hero height on large screens
+ *   --hero-logo-width    : width of the centre logo on desktop (file: public/images/hero-logo.webp)
+ *   --hero-logo-width-mobile : maximum width of the logo on phones
+ * Example: --hero-bg-image: url("/images/my-new-banner.webp");
+ * ------------------------------------------------------------------ */
+:root {
+  --hero-bg-image: url("/images/hero-bg.webp");
+  --hero-bg-position: center bottom;
+  --hero-bg-position-mobile: 50% 100%;
+  --hero-overlay: linear-gradient(180deg, rgb(6 14 34 / 0.55) 0%, rgb(6 14 34 / 0.35) 40%, rgb(6 14 34 / 0.55) 75%, rgb(6 14 34 / 0.9) 100%);
+  --hero-min-height: 100svh;
+  --hero-logo-width: 420px;
+  --hero-logo-width-mobile: 72vw;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-white text-navy-950 font-sans antialiased;
+  }
+  h1, h2, h3, .font-display { font-family: var(--font-display); }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-gold-500; }
+  ::selection { @apply bg-gold-200 text-navy-950; }
+}
+
+@layer components {
+  .hero-logo {
+    display: block;
+    margin-inline: auto;
+    width: min(var(--hero-logo-width), var(--hero-logo-width-mobile));
+    height: auto;
+    filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.45));
+  }
+  .hero-bg {
+    background-color: var(--color-navy-950);
+    background-image: var(--hero-overlay), var(--hero-bg-image);
+    background-size: cover;
+    background-position: var(--hero-bg-position-mobile);
+    background-repeat: no-repeat;
+  }
+  @media (min-width: 1024px) {
+    .hero-bg {
+      background-position: var(--hero-bg-position);
+      min-height: var(--hero-min-height);
+    }
+  }
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .text-gold-gradient {
+    background: linear-gradient(100deg, #b27a19 0%, #edca5e 35%, #faf0cc 50%, #e4b53a 65%, #b27a19 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-shimmer;
+  }
+  .bg-navy-radial {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgb(47 83 160 / 0.45), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgb(209 154 33 / 0.18), transparent 60%),
+      linear-gradient(180deg, #060e22 0%, #0a1733 55%, #10224a 100%);
+  }
+  .gold-rule { @apply h-px w-full bg-gradient-to-r from-transparent via-gold-400 to-transparent; }
+  .skeleton {
+    background: linear-gradient(90deg, #eef1f6 0%, #f8f9fc 50%, #eef1f6 100%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded-md;
+  }
+  .prose-rules p { @apply mb-3 leading-relaxed text-slate-700; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
