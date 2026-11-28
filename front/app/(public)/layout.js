@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Footer from "@/components/public/Footer";
 import Header from "@/components/public/Header";
 import { CompetitionProvider } from "@/components/public/CompetitionProvider";
 
@@ -21,7 +20,6 @@ export default function PublicLayout({ children }) {
         <Header />
       </Suspense>
       <main id="main" className="flex-1">{children}</main>
-      <Footer />
     </CompetitionProvider>
   );
 }

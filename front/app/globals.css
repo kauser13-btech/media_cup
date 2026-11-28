@@ -64,8 +64,8 @@
   --hero-bg-position: center bottom;
   --hero-bg-position-mobile: 50% 100%;
   --hero-overlay: linear-gradient(180deg, rgb(6 14 34 / 0.55) 0%, rgb(6 14 34 / 0.35) 40%, rgb(6 14 34 / 0.55) 75%, rgb(6 14 34 / 0.9) 100%);
-  --hero-min-height: 100svh;
-  --hero-logo-width: 420px;
+  --hero-min-height: 65svh;
+  --hero-logo-width: min(400px, 42svh);
   --hero-logo-width-mobile: 72vw;
 }
 

@@ -22,7 +22,7 @@ function Hero() {
   return (
     // Background image, position and overlay are set in app/globals.css (--hero-* variables).
     <section className="hero-bg relative flex items-center overflow-hidden text-white" aria-labelledby="hero-title">
-      <div className="container-page relative flex w-full flex-col items-center pb-24 pt-24 text-center sm:pt-28 lg:pb-28">
+      <div className="container-page relative flex w-full flex-col items-center pb-24 pt-24 text-center sm:pt-28 lg:pb-20 lg:pt-24">
         {/* Size: --hero-logo-width in app/globals.css */}
         <Image
           src={heroLogo}
@@ -42,7 +42,7 @@ function Hero() {
           </p>
         )}
 
-        <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+        <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row lg:mt-6">
           <Button href="#participants" variant="gold" size="lg" disabled={!loading && state !== "open"}>
             {state === "open" || loading ? "Vote Now" : votingLabel(state)}
           </Button>
@@ -60,13 +60,12 @@ function Stats() {
   const items = [
     { label: "Participants", value: stats?.total_participants },
     { label: "Total votes", value: stats?.total_votes },
-    { label: "Verified voters", value: stats?.total_verified_voters },
     { label: "Competition status", text: competition ? votingLabel(competition.voting.state).replace("Voting ", "") : null },
   ];
   return (
     <section className="relative z-10 -mt-10">
       <div className="container-page">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-slate-200 shadow-xl lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-slate-200 shadow-xl sm:grid-cols-3">
           {items.map((it) => (
             <div key={it.label} className="bg-white px-5 py-6 text-center sm:py-8">
               <p className="font-display text-3xl font-bold capitalize text-navy-900 sm:text-4xl">
@@ -289,8 +288,8 @@ export default function HomeView() {
       <Stats />
       <AllParticipants />
       <LeaderboardPreview />
-      <Categories />
-      <HowItWorks />
+      {/* <Categories /> */}
+      {/* <HowItWorks /> */}
     </>
   );
 }
