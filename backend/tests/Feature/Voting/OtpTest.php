@@ -114,8 +114,7 @@ class OtpTest extends TestCase
     public function test_invalid_input_is_rejected(): void
     {
         $this->requestOtp(phone: '12345')->assertStatus(422)->assertJsonValidationErrors('phone_e164');
-        $this->requestOtp(overrides: ['email' => ''])->assertStatus(422)->assertJsonValidationErrors('email');
-        $this->requestOtp(overrides: ['terms_accepted' => false])->assertStatus(422)->assertJsonValidationErrors('terms_accepted');
+        $this->requestOtp(overrides: ['email' => 'not-an-email'])->assertStatus(422)->assertJsonValidationErrors('email');
         $this->requestOtp('does-not-exist')->assertNotFound();
     }
 

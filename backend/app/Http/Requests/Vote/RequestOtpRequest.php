@@ -34,7 +34,6 @@ class RequestOtpRequest extends FormRequest
     {
         $competition = $this->competition();
         $settings = app(CompetitionSettings::class);
-        $emailRequired = $competition ? (bool) $settings->get($competition, 'email_required') : true;
         $numberCaptcha = $competition ? (bool) $settings->get($competition, 'number_captcha_enabled') : false;
         $captchaLength = (int) config('voting.number_captcha.length', 4);
 
@@ -44,8 +43,7 @@ class RequestOtpRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:120', 'regex:/^[\pL\pM\s.\'-]+$/u'],
             'phone' => ['required', 'string', 'max:20'],
             'phone_e164' => ['required'],
-            'email' => [$emailRequired ? 'required' : 'nullable', 'string', 'email:rfc', 'max:190'],
-            'terms_accepted' => ['accepted'],
+            'email' => ['nullable', 'string', 'email:rfc', 'max:190'],
             'captcha_token' => ['nullable', 'string', 'max:2048'],
             'captcha_id' => [$numberCaptcha ? 'required' : 'nullable', 'uuid'],
             'captcha_answer' => [$numberCaptcha ? 'required' : 'nullable', 'string', "regex:/^\\d{{$captchaLength}}$/"],
@@ -57,7 +55,6 @@ class RequestOtpRequest extends FormRequest
         return [
             'phone_e164.required' => 'Please enter a valid Bangladeshi mobile number (e.g. 01712345678).',
             'name.regex' => 'Please enter your full name using letters only.',
-            'terms_accepted.accepted' => 'You must accept the terms and conditions to vote.',
             'captcha_answer.required' => 'Please type the number shown in the image.',
             'captcha_answer.regex' => 'Please type the number shown in the image.',
             'captcha_id.required' => 'Please load the security check and try again.',

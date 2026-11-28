@@ -3,14 +3,13 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
-import { Checkbox, FieldError, Input } from "@/components/ui/Field";
-import Modal from "@/components/ui/Modal";
+import { FieldError, Input } from "@/components/ui/Field";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { publicApi } from "@/lib/api";
 import { COMPETITION_SLUG } from "@/lib/config";
 import { cn, formatDateTime } from "@/lib/format";
 import { useAsync } from "@/lib/hooks";
-import { isValidEmail, normalizeBdPhone } from "@/lib/phone";
+import { normalizeBdPhone } from "@/lib/phone";
 import { useCompetition } from "./CompetitionProvider";
 import ParticipantLogo from "./ParticipantLogo";
 import NumberCaptcha from "./NumberCaptcha";
@@ -64,7 +63,7 @@ export default function VoteWizard() {
   const participantState = useAsync(() => publicApi.participant(slug, COMPETITION_SLUG), [slug]);
 
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ name: "", phone: "", email: "", terms: false });
+  const [form, setForm] = useState({ name: "", phone: "" });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null); // { tone, text }
@@ -75,7 +74,6 @@ export default function VoteWizard() {
   const [receipt, setReceipt] = useState(null);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaReset, setCaptchaReset] = useState(0);
-  const [termsOpen, setTermsOpen] = useState(false);
   const [numberCaptchaId, setNumberCaptchaId] = useState(null);
   const [numberCaptchaAnswer, setNumberCaptchaAnswer] = useState("");
   const [numberCaptchaKey, setNumberCaptchaKey] = useState(0);
@@ -84,7 +82,6 @@ export default function VoteWizard() {
 
   const rules = competition?.rules;
   const otpRequired = rules?.otp_required ?? true;
-  const emailRequired = rules?.email_required ?? true;
   const captchaEnabled = Boolean(rules?.captcha_enabled && rules?.captcha_site_key);
   const numberCaptcha = Boolean(rules?.number_captcha_enabled);
   const numberCaptchaLength = rules?.number_captcha_length ?? 4;
@@ -120,8 +117,6 @@ export default function VoteWizard() {
     const errs = {};
     if (form.name.trim().length < 2) errs.name = "Please enter your full name.";
     if (!phoneE164) errs.phone = "Enter a valid Bangladeshi mobile number, e.g. 01712345678.";
-    if ((emailRequired || form.email) && !isValidEmail(form.email)) errs.email = "Enter a valid email address.";
-    if (!form.terms) errs.terms = "You must accept the terms and conditions.";
     if (captchaEnabled && !captchaToken) errs.captcha = "Please complete the security check.";
     if (numberCaptcha && numberCaptchaAnswer.length !== numberCaptchaLength) errs.captcha_answer = `Please type the ${numberCaptchaLength}-digit number shown in the image.`;
     setErrors(errs);
@@ -134,8 +129,6 @@ export default function VoteWizard() {
         participant: slug,
         name: form.name.trim(),
         phone: form.phone,
-        email: form.email.trim() || null,
-        terms_accepted: form.terms,
         captcha_token: captchaToken,
         captcha_id: numberCaptcha ? numberCaptchaId : undefined,
         captcha_answer: numberCaptcha ? numberCaptchaAnswer : undefined,
@@ -154,7 +147,7 @@ export default function VoteWizard() {
     } catch (e) {
       if (e.code === "otp_cooldown") setNotice({ tone: "error", text: e.message });
       else if (e.code === "captcha_invalid") setErrors({ captcha_answer: e.message });
-      else handleApiError(e, { phone_e164: "phone", terms_accepted: "terms", captcha_id: "captcha_answer" });
+      else handleApiError(e, { phone_e164: "phone", captcha_id: "captcha_answer" });
       // The number challenge is single-use on the server: always load a fresh one after an attempt.
       if (numberCaptcha) setNumberCaptchaKey((n) => n + 1);
       if (captchaEnabled) {
@@ -278,14 +271,6 @@ export default function VoteWizard() {
                       placeholder="01XXXXXXXXX" maxLength={20}
                       hint={phoneE164 ? `Verified number will be ${phoneE164}` : "Bangladeshi mobile number. Your number is your voter identity."}
                     />
-                    <Input id="email" required={emailRequired} type="email" inputMode="email" autoComplete="email" value={form.email} error={errors.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" maxLength={190} hint={emailRequired ? undefined : "Optional."} label={emailRequired ? "Email address" : "Email address (optional)"} />
-                    <Checkbox
-                      id="terms"
-                      checked={form.terms}
-                      error={errors.terms}
-                      onChange={(e) => setForm({ ...form, terms: e.target.checked })}
-                      label={<>I accept the <button type="button" className="font-semibold text-navy-700 underline decoration-gold-400 underline-offset-2" onClick={() => setTermsOpen(true)}>terms and conditions</button> and confirm this is my own mobile number.</>}
-                    />
                     {numberCaptcha && (
                       <NumberCaptcha
                         length={numberCaptchaLength}
@@ -303,7 +288,7 @@ export default function VoteWizard() {
                       </div>
                     )}
                     <Button type="submit" variant="gold" size="lg" loading={busy} className="w-full">
-                      {otpRequired ? "Send verification code" : "Submit my vote"}
+                      {otpRequired ? "Send verification code" : "Submit My Vote"}
                     </Button>
                     <p className="text-center text-xs text-slate-500">
                       {rules?.vote_mode === "per_participant" ? "Each mobile number may vote once for each participant." : "Each mobile number may cast only one vote in this competition."}
@@ -361,10 +346,6 @@ export default function VoteWizard() {
         </div>
       </div>
 
-      <Modal open={termsOpen} onClose={() => setTermsOpen(false)} title="Terms and conditions" size="lg"
-        footer={<Button variant="gold" onClick={() => { setForm((f) => ({ ...f, terms: true })); setTermsOpen(false); }}>I accept</Button>}>
-        <div className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{competition?.content?.terms_and_conditions}</div>
-      </Modal>
     </section>
   );
 }
