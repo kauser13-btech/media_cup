@@ -83,9 +83,17 @@ function Stats() {
 /** Case-, space- and punctuation-insensitive: "jago news" matches "JAGONEWS24.COM". */
 const normalizeSearch = (v) => v.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
-function AllParticipants() {
+function AllParticipants({ initialResponse = null }) {
   const { competition, categories } = useCompetition();
-  const { data, meta, loading, error, reload } = useAsync(() => publicApi.participants(COMPETITION_SLUG), [], { interval: 30000 });
+  const { data, meta, loading, error, reload } = useAsync(
+    () => publicApi.participants(COMPETITION_SLUG),
+    [],
+    {
+      interval: 30000,
+      initialData: initialResponse?.data ?? null,
+      initialMeta: initialResponse?.meta ?? null,
+    },
+  );
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const open = competition?.voting?.is_open;
@@ -183,12 +191,17 @@ function AllParticipants() {
   );
 }
 
-function LeaderboardPreview() {
+function LeaderboardPreview({ initialResponse = null }) {
   const { competition } = useCompetition();
   const isPublic = competition?.leaderboard?.public ?? true;
-  const { data } = useAsync(() => (isPublic ? publicApi.leaderboard(COMPETITION_SLUG) : Promise.resolve({ data: null })), [isPublic], {
-    interval: (competition?.leaderboard?.refresh_seconds ?? 15) * 1000,
-  });
+  const { data } = useAsync(
+    () => (isPublic ? publicApi.leaderboard(COMPETITION_SLUG) : Promise.resolve({ data: null })),
+    [isPublic],
+    {
+      interval: (competition?.leaderboard?.refresh_seconds ?? 15) * 1000,
+      initialData: isPublic ? (initialResponse?.data ?? null) : null,
+    },
+  );
   if (!isPublic) return null;
   const showCounts = competition?.leaderboard?.show_vote_counts ?? true;
 
@@ -281,13 +294,13 @@ function HowItWorks() {
   );
 }
 
-export default function HomeView() {
+export default function HomeView({ initialParticipants = null, initialLeaderboard = null }) {
   return (
     <>
       <Hero />
       <Stats />
-      <AllParticipants />
-      <LeaderboardPreview />
+      <AllParticipants initialResponse={initialParticipants} />
+      <LeaderboardPreview initialResponse={initialLeaderboard} />
       {/* <Categories /> */}
       {/* <HowItWorks /> */}
     </>

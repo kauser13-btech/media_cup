@@ -15,7 +15,7 @@ import Podium from "./Podium";
 import VoteBar from "./VoteBar";
 import VotingStatus from "./VotingStatus";
 
-export default function LeaderboardView() {
+export default function LeaderboardView({ initialResponse = null }) {
   const { competition } = useCompetition();
   const [search, setSearch] = useState("");
   const q = useDebounced(search);
@@ -24,7 +24,7 @@ export default function LeaderboardView() {
   const { data, loading, error, reload } = useAsync(
     () => publicApi.leaderboard(COMPETITION_SLUG, { search: q }),
     [q],
-    { interval: refreshMs },
+    { interval: refreshMs, initialData: initialResponse?.data ?? null },
   );
   const showCounts = competition?.leaderboard?.show_vote_counts ?? true;
 

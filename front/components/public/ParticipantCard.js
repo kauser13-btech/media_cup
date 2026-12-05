@@ -39,7 +39,7 @@ export default function ParticipantCard({ participant: p, votingOpen, showCounts
             </h3>
             <RankBadge rank={p.rank} votes={p.votes ?? 1} />
           </div>
-          {!p.voting_enabled && <p className="mt-1 text-xs font-medium text-amber-700">Voting disabled</p>}
+          {!p.voting_enabled && <p className="mt-1 text-xs font-medium text-amber-700">Voting disabled for this participant</p>}
         </div>
       </div>
       {showCounts && (

@@ -14,10 +14,14 @@ import { RankChange } from "./ParticipantCard";
 import ParticipantLogo from "./ParticipantLogo";
 import VotingStatus from "./VotingStatus";
 
-export default function ParticipantDetailView() {
+export default function ParticipantDetailView({ initialResponse = null }) {
   const { slug } = useParams();
   const { competition } = useCompetition();
-  const { data, loading, error, reload } = useAsync(() => publicApi.participant(slug, COMPETITION_SLUG), [slug], { interval: 20000 });
+  const { data, loading, error, reload } = useAsync(
+    () => publicApi.participant(slug, COMPETITION_SLUG),
+    [slug],
+    { interval: 20000, initialData: initialResponse?.data ?? null },
+  );
   const showCounts = competition?.leaderboard?.show_vote_counts ?? true;
 
   if (loading && !data) return <LoadingState className="pt-40" label="Loading participant…" />;

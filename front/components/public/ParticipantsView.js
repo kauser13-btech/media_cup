@@ -11,7 +11,7 @@ import { useCompetition } from "./CompetitionProvider";
 import PageHero from "./PageHero";
 import ParticipantCard, { ParticipantCardSkeleton } from "./ParticipantCard";
 
-export default function ParticipantsView() {
+export default function ParticipantsView({ initialResponse = null }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -37,7 +37,11 @@ export default function ParticipantsView() {
   const { data, meta, loading, error, reload } = useAsync(
     () => publicApi.participants(COMPETITION_SLUG, { search: params.get("search"), category, sort }),
     [params.toString()],
-    { interval: 30000 },
+    {
+      interval: 30000,
+      initialData: initialResponse?.data ?? null,
+      initialMeta: initialResponse?.meta ?? null,
+    },
   );
 
   return (

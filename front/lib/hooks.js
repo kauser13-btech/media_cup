@@ -16,11 +16,19 @@ export function useHydrated() {
 /**
  * Runs an async loader and tracks loading / error / data. Re-runs when deps change.
  * Optional `interval` (ms) enables polling while the tab is visible.
+ * Optional `initialData` / `initialMeta` hydrate directly from SSR without a redundant mount fetch.
  */
-export function useAsync(loader, deps = [], { interval = 0, keepPrevious = true } = {}) {
-  const [state, setState] = useState({ data: null, meta: null, error: null, loading: true });
+export function useAsync(loader, deps = [], { interval = 0, keepPrevious = true, initialData = null, initialMeta = null } = {}) {
+  const hasInitial = initialData !== null && initialData !== undefined;
+  const [state, setState] = useState({
+    data: hasInitial ? initialData : null,
+    meta: initialMeta ?? null,
+    error: null,
+    loading: !hasInitial,
+  });
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
+  const skipFirstRun = useRef(hasInitial);
 
   const run = useCallback(async (silent = false) => {
     if (!silent) setState((s) => ({ ...s, loading: true, error: null, data: keepPrevious ? s.data : null }));
@@ -37,6 +45,10 @@ export function useAsync(loader, deps = [], { interval = 0, keepPrevious = true 
   }, deps);
 
   useEffect(() => {
+    if (skipFirstRun.current) {
+      skipFirstRun.current = false;
+      return;
+    }
     run(false);
   }, [run]);
 

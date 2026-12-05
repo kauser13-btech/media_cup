@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Header from "@/components/public/Header";
 import { CompetitionProvider } from "@/components/public/CompetitionProvider";
+import { CACHE_SECONDS } from "@/lib/config";
+import { serverPublicApi } from "@/lib/serverApi";
 
 function HeaderFallback() {
   return (
@@ -10,9 +12,10 @@ function HeaderFallback() {
   );
 }
 
-export default function PublicLayout({ children }) {
+export default async function PublicLayout({ children }) {
+  const competitionRes = CACHE_SECONDS > 0 ? await serverPublicApi.competition() : null;
   return (
-    <CompetitionProvider>
+    <CompetitionProvider initialData={competitionRes?.data ?? null}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gold-400 focus:px-4 focus:py-2 focus:text-navy-950">
         Skip to content
       </a>
